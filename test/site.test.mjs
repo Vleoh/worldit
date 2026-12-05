@@ -3,6 +3,7 @@ import { access, readdir, readFile } from 'node:fs/promises';
 import { join, resolve, dirname } from 'node:path';
 import test from 'node:test';
 import { archives, categories, posts } from '../src/content.mjs';
+import { matchesSearch, searchTerms } from '../public/assets/search.js';
 
 const dist = resolve('dist');
 const html = (file) => readFile(join(dist, file), 'utf8');
@@ -10,7 +11,10 @@ const html = (file) => readFile(join(dist, file), 'utf8');
 test('the original service, category and archive routes have complete static pages', async () => {
   for (const post of posts) {
     const page = await html(`${post.slug}/index.html`);
-    assert.ok(page.includes(`<title>${post.title} – WORLD IT</title>`));
+    assert.ok(page.includes(`<title>${post.name} | World IT</title>`));
+    assert.ok(page.includes(post.detailTitle));
+    assert.ok(page.includes(`/assets/${post.cover.file}`));
+    assert.match(page, /https:\/\/wa\.me\/541155990107\?text=/);
     const assets = post.blocks.filter(Array.isArray).flat();
     for (const { file } of assets) assert.ok(page.includes(`/assets/${file}`));
   }
@@ -19,26 +23,48 @@ test('the original service, category and archive routes have complete static pag
   assert.match(await html('404.html'), /Página no encontrada/);
 });
 
-test('the home keeps all five entries and real contact methods', async () => {
+test('the redesigned home and catalog expose all five services and verified contact methods', async () => {
   const home = await html('index.html');
-  assert.match(home, /¿Quiénes somos\?/);
-  assert.match(home, /Quiero una cotización/);
+  const catalog = await html('servicios/index.html');
+  assert.match(home, /Infraestructura que <span>conecta\.<\/span>/);
+  assert.match(home, /id="nosotros"/);
+  assert.match(home, /id="contacto"/);
+  assert.match(home, /Solicitar cotización/);
   assert.match(home, /https:\/\/wa\.me\/541155990107/);
   assert.match(home, /mailto:info@worldit.com.ar/);
-  for (const post of posts) assert.ok(home.includes(`href="/${post.slug}/"`));
+  for (const post of posts) {
+    assert.ok(home.includes(`href="/${post.slug}/"`));
+    assert.ok(catalog.includes(`href="/${post.slug}/"`));
+  }
+  assert.doesNotMatch(home, /data-hero-step|owl-carousel|toolkit-hover/);
 });
 
-test('every page has a no-index directive and all local links resolve', async () => {
+test('search supports accents, Wi-Fi variants and multi-term matches', async () => {
+  const search = await html('buscar/index.html');
+  assert.match(search, /action="\/buscar\/" method="get"/);
+  assert.equal([...search.matchAll(/data-service-item/g)].length, posts.length);
+  assert.deepEqual(searchTerms('  FIBRA óptica  '), ['fibra', 'optica']);
+  assert.ok(matchesSearch('Instalación de Wi-Fi interior y exterior', searchTerms('wifi exterior')));
+  assert.ok(matchesSearch('Fibra óptica', searchTerms('fibra optica')));
+  assert.equal(matchesSearch('Centro de datos', searchTerms('datos videovigilancia')), false);
+});
+
+test('each page has one H1, a noindex directive, unique IDs and valid local navigation', async () => {
   const files = (await readdir(dist, { recursive: true })).filter((file) => file.endsWith('.html'));
   for (const file of files) {
     const source = await html(file);
     assert.match(source, /<meta name="robots" content="noindex, nofollow">/);
     assert.doesNotMatch(source, /wp-content|wp-includes|jquery|owl\.carousel/i);
-    const links = [...source.matchAll(/\b(?:href|src|action)="(\/[^"?]*)"/g)];
-    for (const [, url] of links) {
-      const path = url.endsWith('/') ? `${url}index.html` : url;
+    assert.equal([...source.matchAll(/<h1(?:\s|>)/g)].length, 1, file);
+    const ids = [...source.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+    assert.equal(new Set(ids).size, ids.length, file);
+    const links = [...source.matchAll(/\b(?:href|src|action)="([/#][^"?]*)"/g)];
+    for (const [, link] of links) {
+      const [url, anchor] = link.split('#');
+      const path = !url ? file : url.endsWith('/') ? `${url}index.html` : url;
       try { await access(join(dist, path)); }
-      catch { assert.fail(`${file} references missing ${url}`); }
+      catch { assert.fail(`${file} references missing ${link}`); }
+      if (anchor) assert.ok((await html(path)).includes(`id="${anchor}"`), `${file} references missing ${link}`);
     }
   }
   const cssPath = 'assets/site.css';

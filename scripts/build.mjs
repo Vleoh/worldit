@@ -2,11 +2,16 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { archives, categories, posts } from '../src/content.mjs';
-import { homePage, listingPage, notFoundPage, postPage } from '../src/templates.mjs';
+import { homePage, listingPage, notFoundPage, postPage, searchPage, servicesPage } from '../src/templates.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = resolve(root, 'dist');
-const pages = new Map([['index.html', homePage()], ['404.html', notFoundPage()]]);
+const pages = new Map([
+  ['index.html', homePage()],
+  ['servicios/index.html', servicesPage()],
+  ['buscar/index.html', searchPage()],
+  ['404.html', notFoundPage()],
+]);
 
 for (const post of posts) pages.set(`${post.slug}/index.html`, postPage(post));
 for (const [slug, label] of Object.entries(categories)) {
