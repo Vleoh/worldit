@@ -1,4 +1,4 @@
-import { archiveFor, categories, displayPhone, email, services, whatsapp } from './content.mjs';
+import { archiveFor, categories, contactEndpoint, displayPhone, email, services, whatsapp } from './content.mjs';
 import { archiveLinks, breadcrumbs, button, escapeHtml, eyebrow, icon, layout, photo, searchForm, serviceGrid, whatsappFor } from './ui.mjs';
 
 const heroImage = {
@@ -65,8 +65,31 @@ function about() {
 </section>`;
 }
 
-function contact() {
+function requestForm() {
+  return `<div class="container quote-section">
+  <div class="quote-panel" id="formulario">
+    <div class="quote-intro">
+      ${eyebrow('Solicitud de cotización')}
+      <h3 id="quote-title">Cuéntanos sobre tu proyecto</h3>
+      <p>Los campos marcados con asterisco son obligatorios.</p>
+    </div>
+    <form class="quote-form" action="${contactEndpoint}" method="post" aria-labelledby="quote-title" data-quote-form>
+      <div class="quote-fields">
+        <label>Nombre <span aria-hidden="true">*</span><input name="name" type="text" autocomplete="name" maxlength="120" required></label>
+        <label>Correo electrónico <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <label class="field-wide">Empresa<input name="company" type="text" autocomplete="organization" maxlength="160"></label>
+        <label class="field-wide">Detalles del proyecto <span aria-hidden="true">*</span><textarea name="message" rows="5" maxlength="4000" required></textarea></label>
+      </div>
+      <button class="button button--primary" type="submit">Enviar solicitud</button>
+      <p class="quote-status" role="status" data-quote-status></p>
+    </form>
+  </div>
+</div>`;
+}
+
+function contact({ showForm = false } = {}) {
   return `<section class="section contact-section" id="contacto" aria-labelledby="contact-title">
+  <span class="legacy-anchor" id="contact" aria-hidden="true"></span>
   <div class="container contact-panel">
     <div class="contact-copy">
       ${eyebrow('Contacto')}
@@ -76,8 +99,10 @@ function contact() {
     <div class="contact-methods">
       <a href="${whatsapp}" class="contact-method contact-method--accent"><span class="contact-method-icon">${icon('whatsapp')}</span><span><strong>Escribir por WhatsApp</strong><span>${displayPhone}</span></span></a>
       <a href="mailto:${email}" class="contact-method"><span class="contact-method-icon">${icon('mail')}</span><span><strong>Enviar un correo</strong><span>${email}</span></span></a>
+      <a class="quote-link" href="${showForm ? '#formulario' : '/#formulario'}">Completar el formulario</a>
     </div>
   </div>
+  ${showForm ? requestForm() : ''}
 </section>`;
 }
 
@@ -89,13 +114,14 @@ export function homePage() {
   return layout('World IT | Infraestructura tecnológica y telecomunicaciones', `${hero()}
 ${shortcuts()}
 <section class="section services-section" id="servicios" aria-labelledby="services-title">
+  <span class="legacy-anchor" id="services" aria-hidden="true"></span>
   <div class="container">
     ${sectionIntro('Nuestros servicios', 'Soluciones para cada parte de tu red', 'Desde el cableado inicial hasta el equipamiento y el mantenimiento, cubrimos la infraestructura que conecta tu empresa.', 'services-title')}
     ${serviceGrid(services)}
   </div>
 </section>
 ${about()}
-${contact()}`, { page: 'home' });
+${contact({ showForm: true })}`, { page: 'home' });
 }
 
 function pageIntro(label, heading, copy, trail) {

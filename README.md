@@ -17,7 +17,7 @@ Service content lives in `src/content.mjs`, page markup in `src/templates.mjs`, 
 
 - The new home page prioritizes service discovery and quotes without an autoplay slider. The layout extends to individual services, archives, search and the 404 page.
 - `/servicios/` groups all five services. `/buscar/` searches their summaries and keywords, and old home-page search URLs still work. Existing service, category and archive URLs are unchanged.
-- The quote links use the existing WhatsApp number and email address. There is no contact backend, tracking or WordPress comment submission.
+- The live site's WhatsApp number, email address and existing Formspree receiver are preserved. The form uses native HTML and JavaScript without plugins or an SDK. There is no tracking or WordPress comment submission.
 - The saved browser snapshot is excluded from Git and Vercel. The preview is marked `noindex` and should not be promoted to the live domain.
 
 ## Keep the baseline

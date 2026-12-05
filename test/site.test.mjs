@@ -14,7 +14,7 @@ test('the original service, category and archive routes have complete static pag
     assert.ok(page.includes(`<title>${post.name} | World IT</title>`));
     assert.ok(page.includes(post.detailTitle));
     assert.ok(page.includes(`/assets/${post.cover.file}`));
-    assert.match(page, /https:\/\/wa\.me\/541155990107\?text=/);
+    assert.match(page, /https:\/\/wa\.me\/5491122743626\?text=/);
     const assets = post.blocks.filter(Array.isArray).flat();
     for (const { file } of assets) assert.ok(page.includes(`/assets/${file}`));
   }
@@ -30,13 +30,24 @@ test('the redesigned home and catalog expose all five services and verified cont
   assert.match(home, /id="nosotros"/);
   assert.match(home, /id="contacto"/);
   assert.match(home, /Solicitar cotización/);
-  assert.match(home, /https:\/\/wa\.me\/541155990107/);
+  assert.match(home, /https:\/\/wa\.me\/5491122743626/);
   assert.match(home, /mailto:info@worldit.com.ar/);
+  assert.doesNotMatch(home, /541155990107/);
   for (const post of posts) {
     assert.ok(home.includes(`href="/${post.slug}/"`));
     assert.ok(catalog.includes(`href="/${post.slug}/"`));
   }
   assert.doesNotMatch(home, /data-hero-step|owl-carousel|toolkit-hover/);
+});
+
+test('the live contact form and the shared legacy contact links are preserved', async () => {
+  const home = await html('index.html');
+  assert.match(home, /id="contact"/);
+  assert.match(home, /id="formulario"/);
+  assert.match(home, /action="https:\/\/formspree\.io\/f\/xrbgpljq" method="post"/);
+  for (const field of ['name', 'email', 'company', 'message']) {
+    assert.ok(home.includes(`name="${field}"`));
+  }
 });
 
 test('search supports accents, Wi-Fi variants and multi-term matches', async () => {

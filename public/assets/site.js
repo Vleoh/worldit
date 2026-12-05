@@ -12,6 +12,36 @@ if (mobileNav) {
   });
 }
 
+const quoteForm = document.querySelector('[data-quote-form]');
+if (quoteForm) {
+  const submit = quoteForm.querySelector('button[type="submit"]');
+  const status = quoteForm.querySelector('[data-quote-status]');
+  quoteForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    status.dataset.state = 'pending';
+    status.textContent = 'Enviando solicitud…';
+    try {
+      const response = await fetch(quoteForm.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(quoteForm),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error('Form submission failed');
+      quoteForm.reset();
+      status.dataset.state = 'success';
+      status.textContent = 'Solicitud enviada. Gracias por contactarte con World IT.';
+    } catch {
+      status.dataset.state = 'error';
+      status.textContent = 'No pudimos confirmar el envío. Puedes intentarlo más tarde o escribirnos por WhatsApp o correo.';
+    } finally {
+      submit.disabled = false;
+    }
+  });
+}
+
 const query = (new URLSearchParams(location.search).get('s') ?? '').slice(0, 120).trim();
 const page = document.body.dataset.page;
 const terms = searchTerms(query);

@@ -1,8 +1,8 @@
 export const email = 'info@worldit.com.ar';
-export const phone = '+541155990107';
-export const whatsapp = 'https://wa.me/541155990107';
+export const whatsapp = 'https://wa.me/5491122743626';
+export const contactEndpoint = 'https://formspree.io/f/xrbgpljq';
 
-export const displayPhone = '+54 11 5599-0107';
+export const displayPhone = '+54 9 11 2274-3626';
 
 export const generalDescription = 'Instalaciones tecnológicas y telecomunicaciones para empresas. Cableado estructurado, fibra óptica, redes Wi-Fi, centros de datos y videovigilancia.';
 
