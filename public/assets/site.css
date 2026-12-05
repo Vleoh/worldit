@@ -4,10 +4,10 @@
 
 :root {
   color-scheme: light;
-  /* The production site's bright colors are accents; darker variants carry text on light surfaces. */
-  --brand-green: #4ade80;
-  --brand-violet: #9c4ca1;
-  --brand-orange: #f97316;
+  /* Sampled from the logo: top stripe, lettering, and largest orange node. */
+  --brand-green: #20b24d;
+  --brand-violet: #a646aa;
+  --brand-orange: #ff7f26;
   --ink: #1b1b23;
   --muted: #525362;
   --deep: #151619;
@@ -16,7 +16,7 @@
   --violet: #77367c;
   --orange: #a34213;
   --accent: var(--brand-green);
-  --accent-hover: #80eea7;
+  --accent-hover: #3dca69;
   --paper: #f7f7fa;
   --tint: #e6f6eb;
   --violet-tint: #f3e9f5;
@@ -154,7 +154,7 @@ h2 { font-size: clamp(1.95rem, 4vw, 3.55rem); }
 
 .contact-section { padding-inline: var(--gutter); }
 .contact-panel { position: relative; isolation: isolate; overflow: hidden; display: grid; width: min(100%, calc(var(--width) - 2 * var(--gutter))); grid-template-columns: 1.2fr .8fr; align-items: center; gap: clamp(1.75rem, 5vw, 4rem); padding: clamp(1.5rem, 4.8vw, 4.5rem); border-radius: .8rem; color: var(--white); background: linear-gradient(112deg, var(--night) 30%, #2b1a32); }
-.contact-panel::after { content: ''; position: absolute; z-index: -1; inset: 0; opacity: .62; background-image: repeating-radial-gradient(ellipse at 100% 100%, #9c4ca155 0 1px, transparent 2px 31px); mask-image: linear-gradient(110deg, transparent 40%, black); pointer-events: none; }
+.contact-panel::after { content: ''; position: absolute; z-index: -1; inset: 0; opacity: .62; background-image: repeating-radial-gradient(ellipse at 100% 100%, #a646aa55 0 1px, transparent 2px 31px); mask-image: linear-gradient(110deg, transparent 40%, black); pointer-events: none; }
 .contact-copy h2 { max-width: 14ch; }
 .contact-copy > p:not(.eyebrow) { max-width: 34rem; margin-top: 1rem; color: #e8dfee; }
 .contact-methods { display: grid; gap: .75rem; }
