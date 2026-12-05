@@ -121,7 +121,7 @@ ${shortcuts()}
   </div>
 </section>
 ${about()}
-${contact({ showForm: true })}`, { page: 'home' });
+${contact({ showForm: true })}`, { page: 'home', publicPath: '/' });
 }
 
 function pageIntro(label, heading, copy, trail) {
@@ -139,7 +139,7 @@ export function servicesPage() {
   return layout('Servicios | World IT', `
 ${pageIntro('Nuestros servicios', 'Soluciones de infraestructura y conectividad', 'Instalación y mantenimiento de las redes, los espacios técnicos y los equipos de tu empresa.', [['Servicios']])}
 <div class="container catalog">${serviceGrid(services, { topLevel: true })}</div>
-${contact()}`, { page: 'services' });
+${contact()}`, { page: 'services', publicPath: '/servicios/' });
 }
 
 function serviceContent(post) {
@@ -189,7 +189,7 @@ export function postPage(post) {
   <div class="related-intro"><div>${eyebrow('También te puede interesar')}<h2 id="related-title">Otros servicios</h2></div>${button('Ver todos los servicios', '/servicios/', { variant: 'neutral' })}</div>
   ${serviceGrid(others)}
 </div></section>
-${contact()}`, { page: 'services', description: post.summary });
+${contact()}`, { page: 'services', description: post.summary, publicPath: `/${post.slug}/` });
 }
 
 export function searchPage() {

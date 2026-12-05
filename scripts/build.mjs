@@ -2,6 +2,7 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { archives, categories, posts } from '../src/content.mjs';
+import { crawlerFiles } from '../src/deployment.mjs';
 import { homePage, listingPage, notFoundPage, postPage, searchPage, servicesPage } from '../src/templates.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -30,5 +31,8 @@ for (const [file, html] of pages) {
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, html);
 }
-await writeFile(join(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+const publicPaths = ['/', '/servicios/', ...posts.map((post) => `/${post.slug}/`)];
+for (const [filename, contents] of Object.entries(crawlerFiles(publicPaths))) {
+  await writeFile(join(output, filename), contents);
+}
 console.log(`Built ${pages.size} pages in dist/`);

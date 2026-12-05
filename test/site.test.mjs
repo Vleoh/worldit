@@ -3,6 +3,7 @@ import { access, readdir, readFile } from 'node:fs/promises';
 import { join, resolve, dirname } from 'node:path';
 import test from 'node:test';
 import { archives, categories, posts } from '../src/content.mjs';
+import { canonicalFor, crawlerFiles, siteOrigin } from '../src/deployment.mjs';
 import { matchesSearch, searchTerms } from '../public/assets/search.js';
 
 const dist = resolve('dist');
@@ -60,11 +61,29 @@ test('search supports accents, Wi-Fi variants and multi-term matches', async () 
   assert.equal(matchesSearch('Centro de datos', searchTerms('datos videovigilancia')), false);
 });
 
-test('each page has one H1, a noindex directive, unique IDs and valid local navigation', async () => {
+test('production alone publishes canonical URLs and a sitemap for public routes', () => {
+  assert.equal(canonicalFor('/servicios/', 'production'), `${siteOrigin}/servicios/`);
+  assert.equal(canonicalFor('/servicios/', 'preview'), null);
+  assert.equal(canonicalFor(undefined, 'production'), null);
+  assert.equal(canonicalFor('/', 'development'), null);
+  assert.deepEqual(crawlerFiles(['/'], 'preview'), { 'robots.txt': 'User-agent: *\nDisallow: /\n' });
+  const files = crawlerFiles(['/', '/servicios/'], 'production');
+  assert.match(files['robots.txt'], /Sitemap: https:\/\/worldit\.ar\/sitemap\.xml/);
+  assert.match(files['sitemap.xml'], /<loc>https:\/\/worldit\.ar\/servicios\/<\/loc>/);
+});
+
+test('each page has one H1, appropriate indexing, unique IDs and valid local navigation', async () => {
+  const publicFiles = new Set(['index.html', 'servicios/index.html', ...posts.map((post) => `${post.slug}/index.html`)]);
   const files = (await readdir(dist, { recursive: true })).filter((file) => file.endsWith('.html'));
   for (const file of files) {
     const source = await html(file);
-    assert.match(source, /<meta name="robots" content="noindex, nofollow">/);
+    const normalized = file.replaceAll('\\', '/');
+    if (process.env.VERCEL_ENV === 'production' && publicFiles.has(normalized)) {
+      assert.match(source, /<link rel="canonical" href="https:\/\/worldit\.ar\//);
+      assert.doesNotMatch(source, /noindex/);
+    } else {
+      assert.match(source, /<meta name="robots" content="noindex, nofollow">/);
+    }
     assert.doesNotMatch(source, /wp-content|wp-includes|jquery|owl\.carousel/i);
     assert.equal([...source.matchAll(/<h1(?:\s|>)/g)].length, 1, file);
     const ids = [...source.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);

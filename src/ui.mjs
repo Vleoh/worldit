@@ -1,4 +1,5 @@
 import { archives, displayPhone, email, generalDescription, whatsapp } from './content.mjs';
+import { canonicalFor } from './deployment.mjs';
 
 const icons = {
   network: '<rect x="8" y="3" width="8" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/><path d="M12 8v4m-6.5 4v-4h13v4"/>',
@@ -76,13 +77,14 @@ function footer() {
 </footer>`;
 }
 
-export function layout(title, content, { page = '', description = generalDescription } = {}) {
+export function layout(title, content, { page = '', description = generalDescription, publicPath } = {}) {
+  const canonical = canonicalFor(publicPath);
   return `<!doctype html>
 <html lang="es-AR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
+  ${canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}">` : '<meta name="robots" content="noindex, nofollow">'}
   <meta name="theme-color" content="#151619">
   <meta name="description" content="${escapeHtml(description)}">
   <title>${escapeHtml(title)}</title>
