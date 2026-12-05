@@ -83,7 +83,7 @@ export function layout(title, content, { page = '', description = generalDescrip
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#111d16">
+  <meta name="theme-color" content="#151619">
   <meta name="description" content="${escapeHtml(description)}">
   <title>${escapeHtml(title)}</title>
   <link rel="icon" href="/assets/logo.jpg">
