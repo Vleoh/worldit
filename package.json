@@ -1,0 +1,11 @@
+{
+  "name": "worldit-web",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "npm run build && node scripts/serve.mjs",
+    "test": "npm run build && node --test"
+  }
+}
